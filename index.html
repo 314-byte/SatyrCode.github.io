@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SatyrCode — Adobe Stock Motion Studio</title>
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+  <style>
+    :root {
+      --bg: #08080e;
+      --card: #101019;
+      --card-2: #161623;
+      --input-bg: #0b0b12;
+      --border: #232336;
+      --text: #f3f4f6;
+      --muted: #8b8da3;
+      --purple-glow: rgba(124, 58, 237, 0.35);
+      --green-bg: #09231b;
+      --green-border: #134e3a;
+      --green-text: #34d399;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.4;
+      padding-bottom: 48px;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    /* BRAND TITLE HEADER */
+    .brand-header {
+      text-align: center;
+      padding: 6px 0 10px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-satyr {
+      color: #ff7a18;
+      text-shadow: 0 0 14px rgba(255, 122, 24, 0.45);
+    }
+
+    .brand-code {
+      color: #c084fc;
+      text-shadow:
+        0 0 8px rgba(192, 132, 252, 0.9),
+        0 0 18px rgba(168, 85, 247, 0.75),
+        0 0 30px rgba(124, 58, 237, 0.6);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 3px;
+      letter-spacing: 0.04em;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      margin: 0 auto;
+    }
+
+    .mode-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 999px;
+      padding: 7px 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-btn.active {
+      background: #232334;
+      color: #ffffff;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    /* ACTION ROW */
+    .render-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .btn-render {
+      background: linear-gradient(135deg, #7c3aed, #6366f1);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 18px var(--purple-glow);
+    }
+    .btn-render:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-download {
+      background: #1b1b29;
+      color: #9ca3af;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn-download.ready {
+      background: #0d2e24;
+      border-color: #16654a;
+      color: #34d399;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 2px 2px 0;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 5px;
+      background: #1a1a28;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      display: none;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff7a18, #a855f7, #06b6d4);
+      transition: width 0.08s linear;
+    }
+
+    /* CODE HEADER */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #a1a3b8;
+    }
+
+    .tag-pill {
+      background: #191927;
+      border: 1px solid var(--border);
+      color: #9ca3af;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .stock-badge {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green-text);
+      border-radius: 7px;
+      padding: 3px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .line-count {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: ui-monospace, monospace;
+    }
+
+    .preset-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      background: var(--card-2);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      border-color: #a855f7;
+      color: #e9d5ff;
+      background: rgba(168, 85, 247, 0.18);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      background: var(--input-bg);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus {
+      border-color: #6366f1;
+    }
+    textarea::placeholder {
+      color: #4b5068;
+    }
+
+    .editor-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-clear {
+      background: #1b1b29;
+      color: #e5e7eb;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-run {
+      background: #06b6d4;
+      color: #041318;
+      border: none;
+      border-radius: 11px;
+      padding: 11px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    /* PREVIEW STAGE */
+    .preview-card {
+      display: none;
+    }
+    .preview-card.visible {
+      display: block;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050509;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .stage-wrap.alpha-checker {
+      background-color: #161822;
+      background-image:
+        linear-gradient(45deg, #252838 25%, transparent 25%),
+        linear-gradient(-45deg, #252838 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #252838 75%),
+        linear-gradient(-45deg, transparent 75%, #252838 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    .stage-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: transparent;
+    }
+
+    .stage-pill {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(9, 35, 27, 0.88);
+      border: 1px solid var(--green-border);
+      color: var(--green-text);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    /* EXPORT SETTINGS */
+    .sub-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 12px 0 7px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .counter-badge {
+      font-size: 0.72rem;
+      font-family: ui-monospace, monospace;
+      color: #9ca3af;
+    }
+    .counter-badge.warn {
+      color: var(--danger);
+      font-weight: 700;
+    }
+    .counter-badge.ok {
+      color: var(--green-text);
+    }
+
+    .preset-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .stock-preset-btn {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green-text);
+      border-radius: 10px;
+      padding: 9px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .stock-preset-btn.active {
+      background: #0f3b2d;
+      border-color: #34d399;
+      color: #a7f3d0;
+    }
+
+    .title-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .title-input:focus {
+      border-color: #6366f1;
+    }
+
+    .dur-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .seg-btn {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .seg-btn.active {
+      background: rgba(124, 58, 237, 0.22);
+      border-color: #7c3aed;
+      color: #e9d5ff;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+      border: 1px solid rgba(255,255,255,0.28);
+      flex-shrink: 0;
+    }
+
+    .alpha-note {
+      display: none;
+      margin-top: 8px;
+      background: rgba(6, 182, 212, 0.08);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.73rem;
+      color: #a5f3fc;
+      line-height: 1.45;
+    }
+    .alpha-note.visible {
+      display: block;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-row input {
+      accent-color: #7c3aed;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .spec-summary {
+      margin-top: 12px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.76rem;
+      color: #a7f3d0;
+      line-height: 1.45;
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 8px;
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: var(--danger);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- BRAND TITLE HEADER -->
+    <header class="brand-header">
+      <h1 class="brand-title"><span class="brand-satyr">Satyr</span><span class="brand-code">Code</span></h1>
+      <div class="brand-sub">Adobe Stock Compliant Motion Studio (.MOV / .MP4)</div>
+    </header>
+
+    <!-- TOP TOGGLE BAR -->
+    <div class="topbar">
+      <div class="mode-switch">
+        <button class="mode-btn active" id="tabCode">Code</button>
+        <button class="mode-btn" id="tabPreview">Preview</button>
+      </div>
+    </div>
+
+    <!-- TOP ACTION CARD -->
+    <div class="card">
+      <div class="render-row">
+        <button class="btn-render" id="renderBtn">
+          <span>&#9654;</span>
+          <span>Render Video</span>
+        </button>
+        <a class="btn-download" id="downloadBtn" href="javascript:void(0)">
+          <span>&#8681;</span>
+          <span>Download</span>
+        </a>
+      </div>
+      <div class="status-line">
+        <span id="statusText">Ready to render Adobe Stock compliant video</span>
+        <span id="pctText">—</span>
+      </div>
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="error-msg" id="errorBox"></div>
+    </div>
+
+    <!-- LIVE PREVIEW CARD -->
+    <div class="card preview-card" id="previewCard">
+      <div class="section-head">
+        <div class="section-title-group">
+          <span>LIVE PREVIEW</span>
+          <span class="tag-pill" id="previewDimTag">1920×1080 • 16:9</span>
+        </div>
+        <span class="line-count" id="previewClock">LIVE</span>
+      </div>
+      <div class="stage-wrap" id="stageWrap">
+        <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+        <div class="stage-pill" id="stageBadge">ADOBE STOCK READY</div>
+      </div>
+    </div>
+
+    <!-- CSS / SVG CODE EDITOR CARD -->
+    <div class="card" id="codeCard">
+      <div class="section-head">
+        <div class="section-title-group">
+          <span>CSS / SVG CODE</span>
+          <span class="tag-pill">HTML + &lt;style&gt; + &lt;svg&gt;</span>
+        </div>
+        <span class="line-count" id="lineCount">0 lines</span>
+      </div>
+
+      <div class="preset-chips">
+        <button class="chip active" data-preset="neonRing">Neon Pulse Ring</button>
+        <button class="chip" data-preset="alphaIcon">Rocket Icon (Alpha)</button>
+        <button class="chip" data-preset="svgWave">Cyber SVG Wave</button>
+        <button class="chip" data-preset="hudGrid">Futuristic HUD Grid</button>
+      </div>
+
+      <textarea
+        id="codeInput"
+        spellcheck="false"
+        placeholder="Paste your full HTML (<!DOCTYPE html>...), CSS (@keyframes), or SVG markup here..."
+      ></textarea>
+
+      <div class="editor-btns">
+        <button class="btn-clear" id="clearBtn">
+          <span>&#128465;</span>
+          <span>Clear</span>
+        </button>
+        <button class="btn-run" id="runBtn">
+          <span>&#9654;</span>
+          <span>Run</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- EXPORT SETTINGS CARD -->
+    <div class="card">
+      <div class="section-head" style="margin-bottom:4px;">
+        <div class="section-title-group">
+          <span>EXPORT SETTINGS</span>
+        </div>
+        <span class="stock-badge">Adobe Stock 100%</span>
+      </div>
+
+      <div class="sub-label">Adobe Stock Quick Presets</div>
+      <div class="preset-grid-4">
+        <button class="stock-preset-btn active" data-stock="1080p">HD 1080p (16:9 MP4)</button>
+        <button class="stock-preset-btn" data-stock="4k">UHD 4K (16:9 MP4)</button>
+        <button class="stock-preset-btn" data-stock="square4k">Square 4K (1:1 Alpha .MOV)</button>
+        <button class="stock-preset-btn" data-stock="vertical4k">Vertical 4K (9:16 MP4)</button>
+      </div>
+
+      <div class="sub-label">
+        <span>Title</span>
+        <span class="counter-badge ok" id="titleCounter">0 / 200 chars</span>
+      </div>
+      <input class="title-input" id="titleInput" type="text" maxlength="200" value="Neon Pulse Ring" />
+
+      <div class="sub-label">
+        <span>Container &amp; Transparency (Adobe Stock Accepted)</span>
+      </div>
+      <div class="grid-3" id="bgModeGroup">
+        <button class="seg-btn active" data-bg="code">MP4 Code BG</button>
+        <button class="seg-btn" data-bg="alpha_mov"><span class="swatch" style="background:repeating-conic-gradient(#9ca3af 0% 25%, #1f2937 0% 50%) 50% / 8px 8px;"></span>Alpha .MOV</button>
+        <button class="seg-btn" data-bg="green"><span class="swatch" style="background:#00FF00;"></span>Chroma Green</button>
+        <button class="seg-btn" data-bg="blue"><span class="swatch" style="background:#0000FF;"></span>Chroma Blue</button>
+        <button class="seg-btn" data-bg="matte"><span class="swatch" style="background:linear-gradient(135deg,#fff 50%,#000 50%);"></span>Alpha Matte</button>
+        <button class="seg-btn" data-bg="black"><span class="swatch" style="background:#000000;"></span>Luma Black</button>
+        <button class="seg-btn" data-bg="white"><span class="swatch" style="background:#FFFFFF;"></span>Pure White</button>
+      </div>
+
+      <label class="toggle-row" id="stripBgRow" style="display:none;">
+        <input type="checkbox" id="autoStripBg" checked />
+        <span>Auto-isolate icon (remove full-canvas background layer/rect)</span>
+      </label>
+
+      <div class="alpha-note" id="alphaNote"></div>
+
+      <div class="sub-label">Duration (Adobe Stock: 5–60s)</div>
+      <div class="dur-grid-5" id="durationGroup">
+        <button class="seg-btn" data-dur="5">5s</button>
+        <button class="seg-btn active" data-dur="10">10s</button>
+        <button class="seg-btn" data-dur="15">15s</button>
+        <button class="seg-btn" data-dur="30">30s</button>
+        <button class="seg-btn" data-dur="60">60s</button>
+      </div>
+
+      <div class="sub-label">Resolution Standard (Adobe Stock Official)</div>
+      <div class="grid-4" id="resGroup">
+        <button class="seg-btn active" data-res="1080">1080 FHD</button>
+        <button class="seg-btn" data-res="2k">2K DCI</button>
+        <button class="seg-btn" data-res="2160">2160 4K</button>
+        <button class="seg-btn" data-res="4096">4096 DCI</button>
+      </div>
+
+      <div class="sub-label">Aspect Ratio (Adobe Stock Official)</div>
+      <div class="grid-4" id="aspectGroup">
+        <button class="seg-btn active" data-aspect="16:9">16:9</button>
+        <button class="seg-btn" data-aspect="9:16">9:16</button>
+        <button class="seg-btn" data-aspect="1:1">1:1</button>
+        <button class="seg-btn" data-aspect="2.39:1">2.39:1</button>
+      </div>
+
+      <div class="sub-label">Frame Rate (Adobe Stock CFR)</div>
+      <div class="dur-grid-5" id="fpsGroup">
+        <button class="seg-btn" data-fps="24">24 fps</button>
+        <button class="seg-btn" data-fps="25">25 fps</button>
+        <button class="seg-btn active" data-fps="30">30 fps</button>
+        <button class="seg-btn" data-fps="50">50 fps</button>
+        <button class="seg-btn" data-fps="60">60 fps</button>
+      </div>
+
+      <div id="mp4OnlySettings">
+        <div class="sub-label">Minimum Target Bitrate (MP4 H.264 CBR)</div>
+        <div class="grid-4" id="bitrateGroup">
+          <button class="seg-btn active" data-mbps="40">40 Mbps</button>
+          <button class="seg-btn" data-mbps="60">60 Mbps</button>
+          <button class="seg-btn" data-mbps="80">80 Mbps</button>
+          <button class="seg-btn" data-mbps="100">100 Mbps</button>
+        </div>
+
+        <div class="sub-label">Minimum Output File Size (MP4 H.264 Floor)</div>
+        <div class="dur-grid-5" id="minSizeGroup">
+          <button class="seg-btn" data-minmb="0">Off</button>
+          <button class="seg-btn" data-minmb="15">15MB+</button>
+          <button class="seg-btn active" data-minmb="20">20MB+</button>
+          <button class="seg-btn" data-minmb="25">25MB+</button>
+          <button class="seg-btn" data-minmb="30">30MB+</button>
+        </div>
+      </div>
+
+      <div class="spec-summary" id="specSummary">
+        MP4 H.264 • 1920×1080 (16:9) • 30 fps CFR • 10s • Max 3.9 GB • Silent (No Audio)
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = {
+      neonRing: {
+        code: `<!DOCTYPE html>
+<html>
+<head>
+<title>Neon Pulse Ring Seamless Loop Background</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 100vw; height: 100vh;
+    background: radial-gradient(circle at center, #111126 0%, #05050b 100%);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .ring {
+    position: absolute;
+    width: 34vmin; height: 34vmin;
+    border-radius: 50%;
+    border: 0.7vmin solid #8b5cf6;
+    box-shadow: 0 0 3vmin #7c3aed, inset 0 0 3vmin #06b6d4;
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+  .ring:nth-child(2) {
+    width: 50vmin; height: 50vmin;
+    border-color: #06b6d4;
+    animation-delay: -0.8s;
+  }
+  .ring:nth-child(3) {
+    width: 66vmin; height: 66vmin;
+    border-color: #ec4899;
+    animation-delay: -1.6s;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(0.88) rotate(0deg); opacity: 0.45; }
+    50% { transform: scale(1.08) rotate(180deg); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+  <div class="ring"></div>
+  <div class="ring"></div>
+  <div class="ring"></div>
+</body>
+</html>`
+      },
+
+      alphaIcon: {
+        code: `<!DOCTYPE html>
+<html>
+<head>
+<title>Animated Flat Rocket Icon Seamless Loop</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 100vw; height: 100vh;
+    background: #0b1120;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  svg { width: 70vmin; height: 70vmin; overflow: visible; }
+  .rocket-group {
+    transform-origin: 200px 200px;
+    animation: floatRocket 2.5s ease-in-out infinite;
+  }
+  .flame {
+    transform-origin: 200px 285px;
+    animation: flickerFlame 0.5s ease-in-out infinite alternate;
+  }
+  .orbit-ring {
+    transform-origin: 200px 200px;
+    animation: spinOrbit 10s linear infinite;
+  }
+  @keyframes floatRocket {
+    0%, 100% { transform: translateY(8px); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes flickerFlame {
+    0% { transform: scaleY(0.86) scaleX(0.95); }
+    100% { transform: scaleY(1.14) scaleX(1.05); }
+  }
+  @keyframes spinOrbit {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+  <svg viewBox="0 0 400 400">
+    <circle class="orbit-ring" cx="200" cy="200" r="150" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="18 14" />
+    <g class="rocket-group">
+      <path class="flame" d="M174 282 Q200 356 226 282 Z" fill="#f97316" />
+      <path class="flame" d="M185 282 Q200 332 215 282 Z" fill="#facc15" />
+      <path d="M152 246 L118 278 L158 274 Z" fill="#ef4444" />
+      <path d="M248 246 L282 278 L242 274 Z" fill="#ef4444" />
+      <path d="M200 76 C244 134 252 210 242 280 L158 280 C148 210 156 134 200 76 Z" fill="#f8fafc" />
+      <path d="M200 76 C222 106 234 136 239 164 L161 164 C166 136 178 106 200 76 Z" fill="#ef4444" />
+      <circle cx="200" cy="204" r="28" fill="#0284c7" />
+      <circle cx="200" cy="204" r="18" fill="#7dd3fc" />
+      <rect x="172" y="276" width="56" height="12" rx="4" fill="#334155" />
+    </g>
+  </svg>
+</body>
+</html>`
+      },
+
+      svgWave: {
+        code: `<title>Cyber SVG Wave Seamless Loop</title>
+<style>
+  body {
+    margin: 0; width: 100vw; height: 100vh;
+    background: #040711; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  svg { width: 100%; height: 100%; }
+  .wave1 { animation: shift1 4s linear infinite; }
+  .wave2 { animation: shift2 5s linear infinite; }
+  @keyframes shift1 {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-400px); }
+  }
+  @keyframes shift2 {
+    0% { transform: translateX(-400px); }
+    100% { transform: translateX(0); }
+  }
+</style>
+<svg viewBox="0 0 1200 600" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+  <path class="wave1" fill="none" stroke="url(#g1)" stroke-width="5"
+    d="M0,300 Q100,140 200,300 T400,300 T600,300 T800,300 T1000,300 T1200,300 T1400,300 T1600,300"/>
+  <path class="wave2" fill="none" stroke="#34d399" stroke-width="3" opacity="0.65"
+    d="M0,330 Q100,470 200,330 T400,330 T600,330 T800,330 T1000,330 T1200,330 T1400,330 T1600,330"/>
+</svg>`
+      },
+
+      hudGrid: {
+        code: `<title>Futuristic HUD Grid Scanner Loop</title>
+<style>
+  body {
+    margin: 0; width: 100vw; height: 100vh;
+    background: #060913;
+    background-image:
+      linear-gradient(rgba(6,182,212,0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(6,182,212,0.14) 1px, transparent 1px);
+    background-size: 48px 48px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .scanner {
+    position: absolute; width: 100%; height: 4px;
+    background: linear-gradient(90deg, transparent, #22d3ee, transparent);
+    box-shadow: 0 0 24px #06b6d4;
+    animation: scan 3s ease-in-out infinite;
+  }
+  .core {
+    width: 28vmin; height: 28vmin;
+    border: 3px dashed #38bdf8;
+    border-radius: 50%;
+    animation: spin 10s linear infinite;
+  }
+  @keyframes scan {
+    0%, 100% { top: 10%; }
+    50% { top: 90%; }
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+</style>
+<div class="scanner"></div>
+<div class="core"></div>`
+      }
+    };
+
+    const BG_CONFIG = {
+      code: { label: 'MP4 Code BG', slug: '', fill: '#050509', ext: 'mp4', note: '' },
+      alpha_mov: {
+        label: 'Alpha .MOV (QuickTime PNG 32-bit RGBA)',
+        slug: 'alpha',
+        fill: 'transparent',
+        ext: 'mov',
+        note: 'Adobe Stock Accepted (.MOV + QuickTime PNG RGBA): Mengekspor file QuickTime .MOV dengan Alpha Channel 32-bit asli (tanpa background) pada resolusi standar Adobe Stock. Kompatibel langsung dengan Adobe Premiere Pro, After Effects, Final Cut Pro, dan lolos unggahan video transparan Adobe Stock (maksimal 3.900 MB).'
+      },
+      green: {
+        label: 'MP4 Chroma Green (#00FF00)',
+        slug: 'chroma-green',
+        fill: '#00FF00',
+        ext: 'mp4',
+        note: 'Adobe Stock MP4 H.264: Merender objek terisolasi di atas layar hijau (#00FF00) untuk Chroma/Ultra Key. Sertakan kata kunci "green screen" dan "chroma key" saat mengunggah ke Adobe Stock.'
+      },
+      blue: {
+        label: 'MP4 Chroma Blue (#0000FF)',
+        slug: 'chroma-blue',
+        fill: '#0000FF',
+        ext: 'mp4',
+        note: 'Adobe Stock MP4 H.264: Merender objek terisolasi di atas layar biru (#0000FF)—disarankan jika animasi Anda memiliki elemen berwarna hijau. Sertakan kata kunci "blue screen" dan "chroma key".'
+      },
+      black: {
+        label: 'MP4 Luma Black (#000000)',
+        slug: 'luma-black',
+        fill: '#000000',
+        ext: 'mp4',
+        note: 'Adobe Stock MP4 H.264: Merender objek di atas hitam pekat (#000000) untuk mode blending Screen/Add atau Luma Key. Sertakan kata kunci "isolated on black".'
+      },
+      white: {
+        label: 'MP4 Pure White (#FFFFFF)',
+        slug: 'pure-white',
+        fill: '#FFFFFF',
+        ext: 'mp4',
+        note: 'Adobe Stock MP4 H.264: Merender objek di atas putih bersih (#FFFFFF) untuk mode blending Multiply. Sertakan kata kunci "isolated on white".'
+      },
+      matte: {
+        label: 'MP4 Alpha Matte (Track Matte)',
+        slug: 'alpha-matte',
+        fill: '#000000',
+        ext: 'mp4',
+        note: 'Adobe Stock MP4 H.264: Mengekspor video Track Matte hitam-putih (putih = objek padat, hitam = transparan) untuk dipasangkan dengan file RGB di editor video. Sertakan kata kunci "alpha matte" dan "track matte".'
+      }
+    };
+
+    // Official Adobe Stock Resolutions Matrix (Resolution Tier x Aspect Ratio)
+    const ADOBE_STOCK_DIMENSIONS = {
+      '1080': {
+        '16:9':   [1920, 1080],
+        '9:16':   [1080, 1920],
+        '1:1':    [1080, 1080],
+        '2.39:1': [1920, 804]
+      },
+      '2k': {
+        '16:9':   [2048, 1080],
+        '9:16':   [1080, 2048],
+        '1:1':    [2048, 2048],
+        '2.39:1': [2048, 858]
+      },
+      '2160': {
+        '16:9':   [3840, 2160],
+        '9:16':   [2160, 3840],
+        '1:1':    [2160, 2160],
+        '2.39:1': [3840, 1608]
+      },
+      '4096': {
+        '16:9':   [4096, 2160],
+        '9:16':   [2160, 4096],
+        '1:1':    [2160, 2160],
+        '2.39:1': [4096, 1716]
+      }
+    };
+
+    const state = {
+      duration: 10,
+      res: '1080',
+      aspect: '16:9',
+      fps: 30,
+      minMbps: 40,
+      minSizeMB: 20,
+      bgMode: 'code',
+      autoStripBg: true,
+      downloadUrl: null
+    };
+
+    const codeInput = document.getElementById('codeInput');
+    const titleInput = document.getElementById('titleInput');
+    const titleCounter = document.getElementById('titleCounter');
+    const lineCount = document.getElementById('lineCount');
+    const previewCard = document.getElementById('previewCard');
+    const codeCard = document.getElementById('codeCard');
+    const previewFrame = document.getElementById('previewFrame');
+    const stageWrap = document.getElementById('stageWrap');
+    const stageBadge = document.getElementById('stageBadge');
+    const statusText = document.getElementById('statusText');
+    const pctText = document.getElementById('pctText');
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+    const errorBox = document.getElementById('errorBox');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const alphaNote = document.getElementById('alphaNote');
+    const stripBgRow = document.getElementById('stripBgRow');
+    const autoStripBgCheckbox = document.getElementById('autoStripBg');
+    const mp4OnlySettings = document.getElementById('mp4OnlySettings');
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = msg ? 'block' : 'none';
+    }
+
+    function updateTitleCounter() {
+      const tLen = (titleInput.value || '').length;
+      titleCounter.textContent = `${tLen} / 200 chars`;
+      titleCounter.className = 'counter-badge ' + (tLen > 200 ? 'warn' : 'ok');
+    }
+
+    function computeExpectedFilename(customW, customH) {
+      const [w, h] = customW && customH ? [customW, customH] : getDimensions();
+      const targetMbps = getBitrateMbps();
+      const bgInfo = BG_CONFIG[state.bgMode];
+      const ext = bgInfo.ext || 'mp4';
+      const slug = (titleInput.value || 'animation')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const bgTag = bgInfo.slug ? `-${bgInfo.slug}` : '';
+      if (ext === 'mov') {
+        return `${slug || 'motion'}${bgTag}-${w}x${h}-${state.fps}fps-${state.duration}s.mov`;
+      }
+      return `${slug || 'motion'}${bgTag}-${w}x${h}-${state.fps}fps-${targetMbps}mbps-${state.duration}s.mp4`;
+    }
+
+    function extractCodeTitle(rawMarkup) {
+      const match = rawMarkup.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+      if (!match) return '';
+      const decoder = document.createElement('textarea');
+      decoder.innerHTML = match[1];
+      return decoder.value.replace(/\s+/g, ' ').trim().slice(0, 200);
+    }
+
+    function syncTitleFromCode() {
+      const extracted = extractCodeTitle(codeInput.value);
+      if (extracted) {
+        titleInput.value = extracted;
+      }
+      updateTitleCounter();
+    }
+
+    function updateLineCount() {
+      const val = codeInput.value;
+      const count = val.length === 0 ? 0 : val.split(/\r?\n/).length;
+      lineCount.textContent = `${count} lines`;
+    }
+
+    function getDimensions() {
+      const tier = ADOBE_STOCK_DIMENSIONS[state.res] || ADOBE_STOCK_DIMENSIONS['1080'];
+      return tier[state.aspect] || tier['16:9'];
+    }
+
+    function getBitrateMbps() {
+      return Math.max(40, Number(state.minMbps) || 40);
+    }
+
+    function isTransparentMode() {
+      return state.bgMode !== 'code';
+    }
+
+    function updateSpecUI() {
+      const [w, h] = getDimensions();
+      const mbps = getBitrateMbps();
+      const bgInfo = BG_CONFIG[state.bgMode];
+      const floorLabel = state.minSizeMB > 0 ? `Floor ≥ ${state.minSizeMB} MB` : 'No Size Floor';
+
+      const codecSpec = state.bgMode === 'alpha_mov'
+        ? `MOV QuickTime PNG (32-bit RGBA Alpha) • ${w}×${h} (${state.aspect}) • ${state.fps} fps CFR • ${state.duration}s • Max 3.9 GB • Silent`
+        : `MP4 H.264 • ${w}×${h} (${state.aspect}) • ${state.fps} fps CFR • ${state.duration}s • ${bgInfo.label} • Min ${mbps.toFixed(2)} Mbps CBR • ${floorLabel} • Silent`;
+      document.getElementById('specSummary').textContent = codecSpec;
+      document.getElementById('previewDimTag').textContent = `${w}×${h} • ${state.aspect} • ${state.fps}fps`;
+      stageWrap.style.aspectRatio = state.aspect.replace(':', ' / ');
+
+      mp4OnlySettings.style.display = state.bgMode === 'alpha_mov' ? 'none' : 'block';
+
+      if (isTransparentMode()) {
+        stageWrap.classList.add('alpha-checker');
+        stageBadge.textContent = `ALPHA ISOLATED → ${bgInfo.ext.toUpperCase()}`;
+        stripBgRow.style.display = 'flex';
+        alphaNote.textContent = bgInfo.note;
+        alphaNote.classList.add('visible');
+      } else {
+        stageWrap.classList.remove('alpha-checker');
+        stageBadge.textContent = 'ADOBE STOCK READY';
+        stripBgRow.style.display = 'none';
+        alphaNote.classList.remove('visible');
+      }
+    }
+
+    titleInput.addEventListener('input', () => {
+      updateTitleCounter();
+    });
+
+    function stripFullCanvasSvgRects(doc) {
+      doc.querySelectorAll('svg').forEach(svg => {
+        const vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+        const vbW = vb.length === 4 ? vb[2] : 0;
+        const vbH = vb.length === 4 ? vb[3] : 0;
+
+        const firstRect = svg.querySelector(':scope > rect');
+        if (!firstRect) return;
+
+        const wAttr = (firstRect.getAttribute('width') || '').trim();
+        const hAttr = (firstRect.getAttribute('height') || '').trim();
+        const xVal = parseFloat(firstRect.getAttribute('x') || '0') || 0;
+        const yVal = parseFloat(firstRect.getAttribute('y') || '0') || 0;
+
+        const isPercentFull = (wAttr === '100%' && hAttr === '100%');
+        const isVbFull = vbW > 0 && vbH > 0 &&
+          Math.abs(xVal) <= 1 && Math.abs(yVal) <= 1 &&
+          parseFloat(wAttr) >= vbW * 0.96 && parseFloat(hAttr) >= vbH * 0.96;
+
+        if (isPercentFull || isVbFull) {
+          firstRect.remove();
+        }
+      });
+    }
+
+    function parseUserMarkup(rawMarkup, targetW, targetH) {
+      let clean = rawMarkup.trim()
+        .replace(/^```[a-zA-Z0-9_-]*\s*[\r\n]?/i, '')
+        .replace(/[\r\n]?```\s*$/i, '')
+        .trim();
+
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(clean, 'text/html');
+
+      doc.querySelectorAll('title').forEach(t => {
+        if (!t.closest('svg')) t.remove();
+      });
+
+      const transparent = isTransparentMode();
+      if (transparent && state.autoStripBg) {
+        stripFullCanvasSvgRects(doc);
+      }
+
+      const styleChunks = [];
+      doc.querySelectorAll('style').forEach(s => {
+        styleChunks.push(s.textContent || '');
+        s.remove();
+      });
+
+      const bodyStyle = doc.body ? (doc.body.getAttribute('style') || '') : '';
+      const bodyClass = doc.body ? (doc.body.getAttribute('class') || '') : '';
+      const bodyBg = doc.body ? (doc.body.getAttribute('bgcolor') || '') : '';
+
+      doc.querySelectorAll('script').forEach(sc => sc.remove());
+
+      let combinedCss = styleChunks.join('\n');
+      if (bodyStyle) {
+        combinedCss += `\nbody, .__root_stage { ${bodyStyle} }`;
+      }
+      if (bodyBg && !transparent) {
+        combinedCss += `\nbody, .__root_stage { background-color: ${bodyBg}; }`;
+      }
+
+      combinedCss = combinedCss.replace(/(^|[\s,}])(html|body)(?=[\s,{:.#\[])/gi, '$1.__root_stage');
+
+      // Normalize fixed-pixel root/wrapper & top-level SVG dimensions (e.g., 2880x2880) so they fit any Adobe Stock target resolution
+      let designW = 0;
+      let designH = 0;
+      const rootStageMatch = combinedCss.match(/\.__root_stage\s*\{([^}]*)\}/i);
+      if (rootStageMatch) {
+        const wM = rootStageMatch[1].match(/(?:^|;)\s*width\s*:\s*(\d+(?:\.\d+)?)px/i);
+        const hM = rootStageMatch[1].match(/(?:^|;)\s*height\s*:\s*(\d+(?:\.\d+)?)px/i);
+        if (wM && parseFloat(wM[1]) >= 400) designW = parseFloat(wM[1]);
+        if (hM && parseFloat(hM[1]) >= 400) designH = parseFloat(hM[1]);
+      }
+
+      doc.querySelectorAll('svg').forEach(svg => {
+        const rawW = (svg.getAttribute('width') || '').trim();
+        const rawH = (svg.getAttribute('height') || '').trim();
+        const numW = parseFloat(rawW);
+        const numH = parseFloat(rawH);
+        if (!svg.getAttribute('viewBox') && numW > 0 && numH > 0) {
+          svg.setAttribute('viewBox', `0 0 ${numW} ${numH}`);
+        }
+        if (numW >= 400 && !rawW.endsWith('%')) {
+          if (!designW) designW = numW;
+          svg.removeAttribute('width');
+        }
+        if (numH >= 400 && !rawH.endsWith('%')) {
+          if (!designH) designH = numH;
+          svg.removeAttribute('height');
+        }
+      });
+
+      if (designW > 0) {
+        const wRe = new RegExp(`(\\bwidth\\s*:\\s*)${designW}px\\b`, 'gi');
+        combinedCss = combinedCss.replace(wRe, '$1100%');
+      }
+      if (designH > 0) {
+        const hRe = new RegExp(`(\\bheight\\s*:\\s*)${designH}px\\b`, 'gi');
+        combinedCss = combinedCss.replace(hRe, '$1100%');
+      }
+
+      combinedCss += `
+        .__root_stage {
+          width: ${targetW}px !important;
+          height: ${targetH}px !important;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+        }
+        .__root_stage > svg {
+          width: 100% !important;
+          height: 100% !important;
+          max-width: 100% !important;
+          max-height: 100% !important;
+          display: block;
+        }
+      `;
+
+      const vmin = Math.min(targetW, targetH);
+      const vmax = Math.max(targetW, targetH);
+      combinedCss = combinedCss.replace(/(-?\d*\.?\d+)\s*(vw|vh|vmin|vmax)\b/gi, (_, num, unit) => {
+        const val = parseFloat(num);
+        const u = unit.toLowerCase();
+        if (u === 'vw') return `${((val / 100) * targetW).toFixed(2)}px`;
+        if (u === 'vh') return `${((val / 100) * targetH).toFixed(2)}px`;
+        if (u === 'vmin') return `${((val / 100) * vmin).toFixed(2)}px`;
+        return `${((val / 100) * vmax).toFixed(2)}px`;
+      });
+
+      if (transparent) {
+        combinedCss += `
+          .__root_stage,
+          .__root_stage > div,
+          .__root_stage > section,
+          .__root_stage > main {
+            background: transparent !important;
+            background-color: transparent !important;
+            background-image: none !important;
+          }
+        `;
+      }
+
+      const bodyHtml = doc.body ? doc.body.innerHTML : clean;
+
+      return { css: combinedCss, bodyHtml, bodyClass };
+    }
+
+    function buildPreviewHtml(rawMarkup, w, h) {
+      const parsed = parseUserMarkup(rawMarkup, w, h);
+      const stageBg = isTransparentMode() ? 'transparent' : '#050509';
+      return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  html, body {
+    margin: 0; padding: 0;
+    width: ${w}px; height: ${h}px;
+    overflow: hidden;
+    background: ${stageBg};
+  }
+  .__root_stage {
+    position: relative;
+    width: ${w}px; height: ${h}px;
+    overflow: hidden;
+    background: ${stageBg};
+  }
+  ${parsed.css}
+</style>
+</head>
+<body>
+  <div class="__root_stage ${parsed.bodyClass}">${parsed.bodyHtml}</div>
+</body>
+</html>`;
+    }
+
+    function runInPreview(switchToPreviewTab = false) {
+      showError('');
+      const markup = codeInput.value.trim();
+      if (!markup) {
+        showError('Tempelkan kode HTML, CSS (@keyframes), atau SVG terlebih dahulu.');
+        return;
+      }
+
+      syncTitleFromCode();
+      previewCard.classList.add('visible');
+      const stageW = stageWrap.clientWidth || 480;
+      const stageH = stageWrap.clientHeight || 270;
+      previewFrame.srcdoc = buildPreviewHtml(markup, stageW, stageH);
+      statusText.textContent = isTransparentMode()
+        ? `Running transparent preview (${BG_CONFIG[state.bgMode].label})`
+        : 'Running CSS/SVG preview';
+
+      if (switchToPreviewTab) {
+        document.getElementById('tabPreview').classList.add('active');
+        document.getElementById('tabCode').classList.remove('active');
+        codeCard.style.display = 'none';
+      }
+    }
+
+    document.getElementById('tabCode').addEventListener('click', () => {
+      document.getElementById('tabCode').classList.add('active');
+      document.getElementById('tabPreview').classList.remove('active');
+      codeCard.style.display = 'block';
+    });
+
+    document.getElementById('tabPreview').addEventListener('click', () => {
+      runInPreview(true);
+    });
+
+    function applyPreset(key) {
+      const preset = PRESETS[key];
+      if (!preset) return;
+      codeInput.value = preset.code;
+      syncTitleFromCode();
+      updateLineCount();
+      updateTitleCounter();
+    }
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const key = btn.dataset.preset;
+        applyPreset(key);
+
+        if (key === 'alphaIcon' && state.bgMode === 'code') {
+          state.bgMode = 'alpha_mov';
+          syncButtons();
+          updateSpecUI();
+        }
+
+        if (previewCard.classList.contains('visible')) {
+          runInPreview(false);
+        }
+      });
+    });
+
+    codeInput.addEventListener('input', () => {
+      updateLineCount();
+      syncTitleFromCode();
+    });
+
+    codeInput.addEventListener('paste', () => {
+      setTimeout(() => {
+        updateLineCount();
+        syncTitleFromCode();
+      }, 0);
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      codeInput.value = '';
+      titleInput.value = '';
+      document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
+      updateLineCount();
+      updateTitleCounter();
+      showError('');
+      statusText.textContent = 'Ready to render Adobe Stock compliant video';
+      codeInput.focus();
+    });
+
+    document.getElementById('runBtn').addEventListener('click', () => {
+      runInPreview(false);
+    });
+
+    document.querySelectorAll('#bgModeGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.bgMode = btn.dataset.bg;
+        syncButtons();
+        updateSpecUI();
+        if (previewCard.classList.contains('visible')) {
+          runInPreview(false);
+        }
+      });
+    });
+
+    autoStripBgCheckbox.addEventListener('change', () => {
+      state.autoStripBg = autoStripBgCheckbox.checked;
+      if (previewCard.classList.contains('visible')) {
+        runInPreview(false);
+      }
+    });
+
+    document.querySelectorAll('[data-stock]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-stock]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const type = btn.dataset.stock;
+        if (type === '1080p') {
+          state.res = '1080';
+          state.aspect = '16:9';
+          state.bgMode = 'code';
+        } else if (type === '4k') {
+          state.res = '2160';
+          state.aspect = '16:9';
+          state.bgMode = 'code';
+        } else if (type === 'square4k') {
+          state.res = '2160';
+          state.aspect = '1:1';
+          state.bgMode = 'alpha_mov';
+        } else if (type === 'vertical4k') {
+          state.res = '2160';
+          state.aspect = '9:16';
+          state.bgMode = 'code';
+        }
+        syncButtons();
+        updateSpecUI();
+        if (previewCard.classList.contains('visible')) runInPreview(false);
+      });
+    });
+
+    document.querySelectorAll('#durationGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.duration = Number(btn.dataset.dur);
+        syncButtons();
+        updateSpecUI();
+      });
+    });
+
+    document.querySelectorAll('#resGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.res = btn.dataset.res;
+        syncButtons();
+        updateSpecUI();
+        if (previewCard.classList.contains('visible')) runInPreview(false);
+      });
+    });
+
+    document.querySelectorAll('#aspectGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.aspect = btn.dataset.aspect;
+        syncButtons();
+        updateSpecUI();
+        if (previewCard.classList.contains('visible')) runInPreview(false);
+      });
+    });
+
+    document.querySelectorAll('#fpsGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.fps = Number(btn.dataset.fps);
+        syncButtons();
+        updateSpecUI();
+      });
+    });
+
+    document.querySelectorAll('#bitrateGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.minMbps = Number(btn.dataset.mbps);
+        syncButtons();
+        updateSpecUI();
+      });
+    });
+
+    document.querySelectorAll('#minSizeGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.minSizeMB = Number(btn.dataset.minmb);
+        syncButtons();
+        updateSpecUI();
+      });
+    });
+
+    function syncButtons() {
+      document.querySelectorAll('#bgModeGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.bg === state.bgMode);
+      });
+      document.querySelectorAll('#durationGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.dur) === state.duration);
+      });
+      document.querySelectorAll('#resGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.res === state.res);
+      });
+      document.querySelectorAll('#aspectGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.aspect === state.aspect);
+      });
+      document.querySelectorAll('#fpsGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.fps) === state.fps);
+      });
+      document.querySelectorAll('#bitrateGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.mbps) === state.minMbps);
+      });
+      document.querySelectorAll('#minSizeGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.minmb) === state.minSizeMB);
+      });
+    }
+
+    function padAvccChunkToMinBytes(chunk, minBytesPerFrame) {
+      if (!minBytesPerFrame || chunk.byteLength >= minBytesPerFrame) {
+        return chunk;
+      }
+      const padTotal = Math.max(8, minBytesPerFrame - chunk.byteLength);
+      const nalPayloadLen = padTotal - 4;
+      const out = new Uint8Array(chunk.byteLength + padTotal);
+
+      chunk.copyTo(out.subarray(0, chunk.byteLength));
+
+      const view = new DataView(out.buffer);
+      view.setUint32(chunk.byteLength, nalPayloadLen, false);
+      out[chunk.byteLength + 4] = 0x0C; // NAL unit type 12: Filler Data
+      out.fill(0xFF, chunk.byteLength + 5, out.length - 1);
+      out[out.length - 1] = 0x80;
+
+      return new EncodedVideoChunk({
+        type: chunk.type,
+        timestamp: chunk.timestamp,
+        duration: chunk.duration,
+        data: out
+      });
+    }
+
+    async function negotiateH264EncoderConfig(reqWidth, reqHeight, reqBitrate, fps) {
+      const codecs = [
+        'avc1.640034', // High L5.2
+        'avc1.640033', // High L5.1
+        'avc1.4d0033', // Main L5.1
+        'avc1.640032', // High L5.0
+        'avc1.64002a', // High L4.2
+        'avc1.42002a'  // Baseline L4.2
+      ];
+
+      const bitratesToTry = Array.from(new Set([reqBitrate, 40_000_000, 25_000_000, 15_000_000]));
+      const accelModes = ['no-preference', 'prefer-software'];
+
+      for (const accel of accelModes) {
+        for (const br of bitratesToTry) {
+          for (const codec of codecs) {
+            try {
+              const sup = await VideoEncoder.isConfigSupported({
+                codec,
+                width: reqWidth,
+                height: reqHeight,
+                bitrate: br,
+                framerate: fps,
+                hardwareAcceleration: accel
+              });
+              if (sup && sup.supported) {
+                return {
+                  codec,
+                  width: reqWidth,
+                  height: reqHeight,
+                  bitrate: br,
+                  hardwareAcceleration: accel,
+                  scaled: false
+                };
+              }
+            } catch (_) {}
+          }
+        }
+      }
+
+      const maxPixelsList = [8_294_400, 4_665_600, 2_073_600];
+      for (const maxPx of maxPixelsList) {
+        const curPx = reqWidth * reqHeight;
+        if (curPx <= maxPx) continue;
+        const scale = Math.sqrt(maxPx / curPx);
+        const encW = Math.max(16, Math.floor((reqWidth * scale) / 16) * 16);
+        const encH = Math.max(16, Math.floor((reqHeight * scale) / 16) * 16);
+
+        for (const accel of accelModes) {
+          for (const br of bitratesToTry) {
+            for (const codec of codecs) {
+              try {
+                const sup = await VideoEncoder.isConfigSupported({
+                  codec,
+                  width: encW,
+                  height: encH,
+                  bitrate: br,
+                  framerate: fps,
+                  hardwareAcceleration: accel
+                });
+                if (sup && sup.supported) {
+                  return {
+                    codec,
+                    width: encW,
+                    height: encH,
+                    bitrate: br,
+                    hardwareAcceleration: accel,
+                    scaled: true
+                  };
+                }
+              } catch (_) {}
+            }
+          }
+        }
+      }
+
+      return null;
+    }
+
+    function createDeterministicStage(rawMarkup, width, height) {
+      const parsed = parseUserMarkup(rawMarkup, width, height);
+      const stageBg = isTransparentMode() ? 'transparent' : '#050509';
+
+      const wrapper = document.createElement('div');
+      wrapper.style.cssText = `position:fixed;left:-99999px;top:0;width:${width}px;height:${height}px;overflow:hidden;pointer-events:none;`;
+
+      const styleEl = document.createElement('style');
+      styleEl.textContent = `
+        .__root_stage {
+          position: relative;
+          width: ${width}px;
+          height: ${height}px;
+          overflow: hidden;
+          background: ${stageBg};
+        }
+        ${parsed.css}
+        .__root_stage *, .__root_stage *::before, .__root_stage *::after {
+          animation-play-state: paused !important;
+        }
+      `;
+
+      const rootStage = document.createElement('div');
+      rootStage.className = `__root_stage ${parsed.bodyClass}`.trim();
+      rootStage.innerHTML = parsed.bodyHtml;
+
+      wrapper.appendChild(styleEl);
+      wrapper.appendChild(rootStage);
+      document.body.appendChild(wrapper);
+
+      const animatedItems = [];
+      const allNodes = [rootStage, ...rootStage.querySelectorAll('*')];
+      allNodes.forEach(el => {
+        const cs = window.getComputedStyle(el);
+        const animName = cs.animationName;
+        if (animName && animName !== 'none') {
+          const baseDelays = cs.animationDelay.split(',').map(d => {
+            const trimmed = d.trim();
+            if (trimmed.endsWith('ms')) return (parseFloat(trimmed) || 0) / 1000;
+            return parseFloat(trimmed) || 0;
+          });
+          animatedItems.push({ el, baseDelays });
+        }
+      });
+
+      const serializer = new XMLSerializer();
+
+      return {
+        renderSvgDataUri(timeSec) {
+          for (const item of animatedItems) {
+            const shifted = item.baseDelays.map(base => `${(base - timeSec).toFixed(5)}s`).join(', ');
+            item.el.style.animationDelay = shifted;
+            item.el.style.animationPlayState = 'paused';
+          }
+
+          const styleXhtml = serializer.serializeToString(styleEl);
+          const stageXhtml = serializer.serializeToString(rootStage);
+
+          const svgDoc = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+            <foreignObject x="0" y="0" width="${width}" height="${height}">
+              <div xmlns="http://www.w3.org/1999/xhtml" style="margin:0;padding:0;width:${width}px;height:${height}px;overflow:hidden;background:${stageBg};">
+                ${styleXhtml}
+                ${stageXhtml}
+              </div>
+            </foreignObject>
+          </svg>`;
+
+          return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgDoc);
+        },
+        destroy() {
+          if (wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
+        }
+      };
+    }
+
+    function loadImageFromDataUri(dataUri) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.decoding = 'sync';
+        img.onload = () => resolve(img);
+        img.onerror = () => {
+          reject(new Error('Gagal merasterisasi markup HTML/CSS/SVG ke frame video.'));
+        };
+        img.src = dataUri;
+      });
+    }
+
+    // Pure-JS QuickTime (.mov) Alpha Muxer using Apple PNG ('png ') depth=32 (Lossless 32-bit RGBA Straight Alpha)
+    // Officially accepted by Adobe Stock (.MOV container + PNG RGBA codec) and native in Premiere Pro / After Effects
+    function buildPngMovBlob(pngFrameBuffers, width, height, fps) {
+      const numFrames = pngFrameBuffers.length;
+      const timescale = 30000;
+      const frameDuration = Math.round(timescale / fps);
+      const totalDuration = frameDuration * numFrames;
+
+      function strBytes(s) {
+        const arr = new Uint8Array(s.length);
+        for (let i = 0; i < s.length; i++) arr[i] = s.charCodeAt(i);
+        return arr;
+      }
+
+      function u32(v) {
+        const b = new Uint8Array(4);
+        new DataView(b.buffer).setUint32(0, v >>> 0, false);
+        return b;
+      }
+
+      function u16(v) {
+        const b = new Uint8Array(2);
+        new DataView(b.buffer).setUint16(0, v & 0xffff, false);
+        return b;
+      }
+
+      function concat(parts) {
+        let len = 0;
+        for (const p of parts) len += p.length;
+        const out = new Uint8Array(len);
+        let off = 0;
+        for (const p of parts) {
+          out.set(p, off);
+          off += p.length;
+        }
+        return out;
+      }
+
+      function box(type, payloadParts) {
+        const payload = concat(payloadParts);
+        return concat([u32(8 + payload.length), strBytes(type), payload]);
+      }
+
+      function fullBox(type, version, flags, payloadParts) {
+        const vf = new Uint8Array(4);
+        vf[0] = version;
+        vf[1] = (flags >> 16) & 0xff;
+        vf[2] = (flags >> 8) & 0xff;
+        vf[3] = flags & 0xff;
+        return box(type, [vf, ...payloadParts]);
+      }
+
+      const ftyp = box('ftyp', [
+        strBytes('qt  '),
+        u32(0x20050300),
+        strBytes('qt  ')
+      ]);
+
+      let mdatDataBytes = 0;
+      for (const buf of pngFrameBuffers) mdatDataBytes += buf.byteLength;
+      const mdatHeaderSize = 8;
+      const mdatDataStartOffset = ftyp.length + mdatHeaderSize;
+
+      const identityMatrix = concat([
+        u32(0x00010000), u32(0), u32(0),
+        u32(0), u32(0x00010000), u32(0),
+        u32(0), u32(0), u32(0x40000000)
+      ]);
+      const mvhd = fullBox('mvhd', 0, 0, [
+        u32(0), u32(0),
+        u32(timescale),
+        u32(totalDuration),
+        u32(0x00010000),
+        u16(0x0100),
+        new Uint8Array(10),
+        identityMatrix,
+        new Uint8Array(24),
+        u32(2)
+      ]);
+
+      const tkhd = fullBox('tkhd', 0, 0x000003, [
+        u32(0), u32(0),
+        u32(1),
+        u32(0),
+        u32(totalDuration),
+        new Uint8Array(8),
+        u16(0), u16(0), u16(0), u16(0),
+        identityMatrix,
+        u32((width << 16) >>> 0),
+        u32((height << 16) >>> 0)
+      ]);
+
+      const mdhd = fullBox('mdhd', 0, 0, [
+        u32(0), u32(0),
+        u32(timescale),
+        u32(totalDuration),
+        u16(0x55c4),
+        u16(0)
+      ]);
+
+      const hdlr = fullBox('hdlr', 0, 0, [
+        strBytes('mhlr'),
+        strBytes('vide'),
+        u32(0), u32(0), u32(0),
+        new Uint8Array([12]),
+        strBytes('VideoHandler')
+      ]);
+
+      const vmhd = fullBox('vmhd', 0, 1, [
+        u16(0),
+        u16(0), u16(0), u16(0)
+      ]);
+
+      const alis = fullBox('alis', 0, 1, []);
+      const dref = fullBox('dref', 0, 0, [u32(1), alis]);
+      const dinf = box('dinf', [dref]);
+
+      const pngEntryPayload = concat([
+        new Uint8Array(6),
+        u16(1),
+        u16(0), u16(0),
+        strBytes('appl'),
+        u32(0),
+        u32(0x00000300),
+        u16(width),
+        u16(height),
+        u32(0x00480000),
+        u32(0x00480000),
+        u32(0),
+        u16(1),
+        new Uint8Array([3]),
+        strBytes('PNG'),
+        new Uint8Array(28),
+        u16(32),           // depth = 32 (RGBA with Straight Alpha!)
+        u16(0xffff)
+      ]);
+      const pngSampleEntry = box('png ', [pngEntryPayload]);
+      const stsd = fullBox('stsd', 0, 0, [u32(1), pngSampleEntry]);
+
+      const stts = fullBox('stts', 0, 0, [
+        u32(1),
+        u32(numFrames),
+        u32(frameDuration)
+      ]);
+
+      const stsc = fullBox('stsc', 0, 0, [
+        u32(1),
+        u32(1),
+        u32(1),
+        u32(1)
+      ]);
+
+      const sampleSizes = new Uint8Array(numFrames * 4);
+      const szDv = new DataView(sampleSizes.buffer);
+      for (let i = 0; i < numFrames; i++) {
+        szDv.setUint32(i * 4, pngFrameBuffers[i].byteLength, false);
+      }
+      const stsz = fullBox('stsz', 0, 0, [
+        u32(0),
+        u32(numFrames),
+        sampleSizes
+      ]);
+
+      const needCo64 = (mdatDataStartOffset + mdatDataBytes) > 0xE0000000;
+      let chunkOffsetBox;
+      if (!needCo64) {
+        const offsets = new Uint8Array(numFrames * 4);
+        const dv = new DataView(offsets.buffer);
+        let curOffset = mdatDataStartOffset;
+        for (let i = 0; i < numFrames; i++) {
+          dv.setUint32(i * 4, curOffset, false);
+          curOffset += pngFrameBuffers[i].byteLength;
+        }
+        chunkOffsetBox = fullBox('stco', 0, 0, [u32(numFrames), offsets]);
+      } else {
+        const offsets = new Uint8Array(numFrames * 8);
+        const dv = new DataView(offsets.buffer);
+        let curOffset = BigInt(mdatDataStartOffset);
+        for (let i = 0; i < numFrames; i++) {
+          dv.setBigUint64(i * 8, curOffset, false);
+          curOffset += BigInt(pngFrameBuffers[i].byteLength);
+        }
+        chunkOffsetBox = fullBox('co64', 0, 0, [u32(numFrames), offsets]);
+      }
+
+      const stbl = box('stbl', [stsd, stts, stsc, stsz, chunkOffsetBox]);
+      const minf = box('minf', [vmhd, dinf, stbl]);
+      const mdia = box('mdia', [mdhd, hdlr, minf]);
+      const trak = box('trak', [tkhd, mdia]);
+      const moov = box('moov', [mvhd, trak]);
+
+      const mdatHeader = concat([u32(mdatHeaderSize + mdatDataBytes), strBytes('mdat')]);
+
+      return new Blob([ftyp, mdatHeader, ...pngFrameBuffers, moov], { type: 'video/quicktime' });
+    }
+
+    function canvasToPngUint8(canvas) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(async (blob) => {
+          if (!blob) return reject(new Error('Gagal mengonversi frame canvas ke PNG RGBA.'));
+          const buf = await blob.arrayBuffer();
+          resolve(new Uint8Array(buf));
+        }, 'image/png');
+      });
+    }
+
+    document.getElementById('renderBtn').addEventListener('click', async () => {
+      showError('');
+      const markup = codeInput.value.trim();
+      if (!markup) {
+        showError('Tempelkan kode HTML, CSS (@keyframes), atau SVG terlebih dahulu.');
+        return;
+      }
+
+      syncTitleFromCode();
+
+      if (state.bgMode !== 'alpha_mov' && (typeof VideoEncoder === 'undefined' || typeof Mp4Muxer === 'undefined')) {
+        showError('Browser tidak mendukung WebCodecs MP4 Encoder. Gunakan Chrome / Edge / Brave terbaru.');
+        return;
+      }
+
+      const renderBtn = document.getElementById('renderBtn');
+      renderBtn.disabled = true;
+      progressBar.style.display = 'block';
+      progressFill.style.width = '0%';
+      downloadBtn.classList.remove('ready');
+
+      const [reqWidth, reqHeight] = getDimensions();
+      const fps = state.fps;
+      const duration = state.duration;
+      const totalFrames = fps * duration;
+      const targetMbps = getBitrateMbps();
+
+      const minTotalBytes = state.minSizeMB > 0
+        ? Math.ceil((state.minSizeMB + 1.2) * 1024 * 1024)
+        : 0;
+      const minBytesPerFrame = minTotalBytes > 0
+        ? Math.ceil(minTotalBytes / totalFrames)
+        : 0;
+      const minFloorBps = minTotalBytes > 0
+        ? Math.ceil((minTotalBytes * 8) / duration)
+        : 0;
+      const requestedBitrate = Math.max(targetMbps * 1_000_000, minFloorBps);
+      const bgInfo = BG_CONFIG[state.bgMode];
+
+      let stage = null;
+
+      try {
+        if (state.bgMode === 'alpha_mov') {
+          const outWidth = reqWidth;
+          const outHeight = reqHeight;
+
+          stage = createDeterministicStage(markup, outWidth, outHeight);
+          const canvas = document.createElement('canvas');
+          canvas.width = outWidth;
+          canvas.height = outHeight;
+          const ctx = canvas.getContext('2d', { alpha: true });
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
+          const pngFrames = [];
+          for (let i = 0; i < totalFrames; i++) {
+            const t = i / fps;
+            const dataUri = stage.renderSvgDataUri(t);
+            const img = await loadImageFromDataUri(dataUri);
+
+            ctx.clearRect(0, 0, outWidth, outHeight);
+            ctx.drawImage(img, 0, 0, outWidth, outHeight);
+
+            const pngBytes = await canvasToPngUint8(canvas);
+            pngFrames.push(pngBytes);
+
+            if (i % 2 === 0 || i === totalFrames - 1) {
+              const pct = Math.round(((i + 1) / totalFrames) * 100);
+              progressFill.style.width = pct + '%';
+              pctText.textContent = pct + '%';
+              statusText.textContent = `Rendering Alpha MOV frame ${i + 1}/${totalFrames} (${outWidth}×${outHeight})`;
+              await new Promise(r => setTimeout(r, 0));
+            }
+          }
+
+          statusText.textContent = `Muxing QuickTime .MOV ${outWidth}×${outHeight} (32-bit RGBA Alpha)...`;
+          await new Promise(r => setTimeout(r, 10));
+
+          const blob = buildPngMovBlob(pngFrames, outWidth, outHeight, fps);
+          const sizeMBNum = blob.size / (1024 * 1024);
+          const sizeMB = sizeMBNum.toFixed(2);
+          if (sizeMBNum > 3900) {
+            showError(`Peringatan Adobe Stock: Ukuran file (${sizeMB} MB) melebihi batas maksimal 3.900 MB. Kurangi durasi atau gunakan resolusi 1080 FHD / 2160 4K.`);
+          }
+
+          if (state.downloadUrl) URL.revokeObjectURL(state.downloadUrl);
+          state.downloadUrl = URL.createObjectURL(blob);
+
+          const fileName = computeExpectedFilename(outWidth, outHeight);
+          downloadBtn.href = state.downloadUrl;
+          downloadBtn.download = fileName;
+          downloadBtn.classList.add('ready');
+          downloadBtn.click();
+
+          statusText.textContent = `Done (.MOV Alpha ${outWidth}×${outHeight}) • ${sizeMB} MB`;
+          pctText.textContent = '100%';
+          return;
+        }
+
+        const encCfg = await negotiateH264EncoderConfig(reqWidth, reqHeight, requestedBitrate, fps);
+        if (!encCfg) {
+          throw new Error(`Browser perangkat menolak semua profil H.264 untuk ${reqWidth}×${reqHeight}.`);
+        }
+
+        const outWidth = encCfg.width;
+        const outHeight = encCfg.height;
+
+        stage = createDeterministicStage(markup, reqWidth, reqHeight);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = outWidth;
+        canvas.height = outHeight;
+        const ctx = canvas.getContext('2d', { alpha: false });
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        let matteCanvas = null;
+        let matteCtx = null;
+        if (state.bgMode === 'matte') {
+          matteCanvas = document.createElement('canvas');
+          matteCanvas.width = outWidth;
+          matteCanvas.height = outHeight;
+          matteCtx = matteCanvas.getContext('2d', { willReadFrequently: true });
+        }
+
+        const muxer = new Mp4Muxer.Muxer({
+          target: new Mp4Muxer.ArrayBufferTarget(),
+          video: { codec: 'avc', width: outWidth, height: outHeight },
+          fastStart: 'in-memory',
+          firstTimestampBehavior: 'offset'
+        });
+
+        let encodeError = null;
+        const encoder = new VideoEncoder({
+          output: (chunk, meta) => {
+            const finalChunk = padAvccChunkToMinBytes(chunk, minBytesPerFrame);
+            muxer.addVideoChunk(finalChunk, meta);
+          },
+          error: (e) => { encodeError = e; }
+        });
+
+        encoder.configure({
+          codec: encCfg.codec,
+          width: outWidth,
+          height: outHeight,
+          bitrate: encCfg.bitrate,
+          bitrateMode: 'constant',
+          framerate: fps,
+          hardwareAcceleration: encCfg.hardwareAcceleration
+        });
+
+        const frameDurationUs = Math.round(1_000_000 / fps);
+
+        for (let i = 0; i < totalFrames; i++) {
+          if (encodeError) throw encodeError;
+          const t = i / fps;
+
+          const dataUri = stage.renderSvgDataUri(t);
+          const img = await loadImageFromDataUri(dataUri);
+
+          if (state.bgMode === 'matte') {
+            matteCtx.clearRect(0, 0, outWidth, outHeight);
+            matteCtx.drawImage(img, 0, 0, outWidth, outHeight);
+            const imgData = matteCtx.getImageData(0, 0, outWidth, outHeight);
+            const data = imgData.data;
+            for (let p = 0; p < data.length; p += 4) {
+              const a = data[p + 3];
+              data[p] = a;
+              data[p + 1] = a;
+              data[p + 2] = a;
+              data[p + 3] = 255;
+            }
+            ctx.putImageData(imgData, 0, 0);
+          } else {
+            ctx.fillStyle = bgInfo.fill;
+            ctx.fillRect(0, 0, outWidth, outHeight);
+            ctx.drawImage(img, 0, 0, outWidth, outHeight);
+          }
+
+          const frame = new VideoFrame(canvas, {
+            timestamp: i * frameDurationUs,
+            duration: frameDurationUs
+          });
+
+          encoder.encode(frame, { keyFrame: i % 5 === 0 });
+          frame.close();
+
+          if (encoder.encodeQueueSize > 8) {
+            await encoder.flush();
+          }
+
+          if (i % 2 === 0 || i === totalFrames - 1) {
+            const pct = Math.round(((i + 1) / totalFrames) * 100);
+            progressFill.style.width = pct + '%';
+            pctText.textContent = pct + '%';
+            const modeNote = encCfg.scaled ? `supersampled → ${outWidth}×${outHeight}` : `${outWidth}×${outHeight}`;
+            statusText.textContent = `Rendering frame ${i + 1}/${totalFrames} (${modeNote})`;
+            await new Promise(r => setTimeout(r, 0));
+          }
+        }
+
+        await encoder.flush();
+        encoder.close();
+        muxer.finalize();
+
+        const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
+        const sizeMBNum = blob.size / (1024 * 1024);
+        const sizeMB = sizeMBNum.toFixed(2);
+        const avgMbps = ((blob.size * 8) / (duration * 1_000_000)).toFixed(2);
+
+        if (sizeMBNum > 3900) {
+          showError(`Peringatan Adobe Stock: Ukuran file (${sizeMB} MB) melebihi batas maksimal 3.900 MB.`);
+        }
+
+        if (state.downloadUrl) URL.revokeObjectURL(state.downloadUrl);
+        state.downloadUrl = URL.createObjectURL(blob);
+
+        const fileName = computeExpectedFilename(outWidth, outHeight);
+
+        downloadBtn.href = state.downloadUrl;
+        downloadBtn.download = fileName;
+        downloadBtn.classList.add('ready');
+        downloadBtn.click();
+
+        const scaleInfo = encCfg.scaled ? ` • Auto-fit ${outWidth}×${outHeight}` : '';
+        statusText.textContent = `Done • ${sizeMB} MB (${avgMbps} Mbps)${scaleInfo}`;
+        pctText.textContent = '100%';
+      } catch (err) {
+        showError(err.message);
+        statusText.textContent = 'Render failed';
+      } finally {
+        if (stage) stage.destroy();
+        renderBtn.disabled = false;
+      }
+    });
+
+    // Init
+    applyPreset('neonRing');
+    updateSpecUI();
+  </script>
+</body>
+</html>
